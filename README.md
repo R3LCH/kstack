@@ -28,20 +28,24 @@ My OMP setup: 28 skills, including 14 manual commands, 12 context-triggered skil
 
 ## Context-triggered skills
 
-| Skill | When it helps |
+Describe the task in plain English. No slash command needed. Most skills match the intent of your request. For `catch-up`, `full-send` and `full-stop`, use the phrases shown below.
+
+| Skill | What to say |
 | --- | --- |
-| [`diagnosing-bugs`](skills/diagnosing-bugs/SKILL.md) | Isolate ambiguous failures and failed fixes. |
-| [`observability-and-instrumentation`](skills/observability-and-instrumentation/SKILL.md) | Make an opaque boundary diagnosable. |
-| [`agent-desktop`](skills/agent-desktop/SKILL.md) | Operate GUI apps through the agent-desktop CLI. |
-| [`zen-browser`](skills/zen-browser/SKILL.md) | Work in inactive tabs with an existing OMP Zen broker. |
-| [`babysit-pr`](skills/babysit-pr/SKILL.md) | Watch CI and review events. |
-| [`catch-up`](skills/catch-up/SKILL.md) | Resume or close out stale work. |
-| [`file-pr`](skills/file-pr/SKILL.md) | Prepare and open a pull request. |
-| [`full-send`](skills/full-send/SKILL.md) | Take an explicitly delegated change through merge. |
-| [`full-stop`](skills/full-stop/SKILL.md) | Get a PR ready, leaving the merge to you. |
-| [`leaving-pr-comments`](skills/leaving-pr-comments/SKILL.md) | Write actionable review comments. |
-| [`modernize`](skills/modernize/SKILL.md) | Reassess and refresh an old PR. |
-| [`takeover`](skills/takeover/SKILL.md) | Take ownership of ongoing work. |
+| [`diagnosing-bugs`](skills/diagnosing-bugs/SKILL.md) | “The export still times out intermittently after the last fix. Find out why.” |
+| [`observability-and-instrumentation`](skills/observability-and-instrumentation/SKILL.md) | “We can’t tell whether the worker timed out or the queue dropped the job. Add diagnostics to distinguish them.” |
+| [`agent-desktop`](skills/agent-desktop/SKILL.md) | “Use the desktop app to open Settings and check which printer is selected.” |
+| [`zen-browser`](skills/zen-browser/SKILL.md) | “Check the latest build in my existing Zen tab without bringing it to the foreground.” |
+| [`babysit-pr`](skills/babysit-pr/SKILL.md) | “Watch PR #42 for CI failures and new review comments.” |
+| [`catch-up`](skills/catch-up/SKILL.md) | “Catch me up on this branch. Summarize only; don’t change anything.” |
+| [`file-pr`](skills/file-pr/SKILL.md) | “Open a PR for this branch and include the verification steps.” |
+| [`full-send`](skills/full-send/SKILL.md) | “Full send. Finish the fix, open the PR and merge it once the checks and review pass.” |
+| [`full-stop`](skills/full-stop/SKILL.md) | “Full stop. Get this PR ready for me to merge, but don’t merge it.” |
+| [`leaving-pr-comments`](skills/leaving-pr-comments/SKILL.md) | “Leave a review comment on PR #42 explaining how to reproduce the race.” |
+| [`modernize`](skills/modernize/SKILL.md) | “Modernize PR #42 against the latest main and check whether the fix is still needed.” |
+| [`takeover`](skills/takeover/SKILL.md) | “Take over PR #42 from the previous agent and finish the remaining review changes.” |
+
+**Full send** includes merging. **Full stop** means *prepare for merge*, not *stop working*. To pause work, say “Pause here.”
 
 Review the PR workflows before enabling them: some include rebases, pushes, closing issues or merging. The watcher requires Python 3 and authenticated `gh`. History and orchestration workflows use Entire and OMP tools where available.
 
