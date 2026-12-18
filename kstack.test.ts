@@ -69,25 +69,34 @@ test('publish', () => {
     rmSync(dangling);
     symlinkSync(join(import.meta.dir, 'skills/arena'), dangling);
     const watcher = join(home, '.omp/agent/skills/babysit-pr/scripts/pr-wait');
-    for (const truncated of [false, true]) {
+    for (const scenario of ['pass', 'truncated', 'fail', 'cancel', 'lookup']) {
       const result = spawnSync('python3', ['-c', `
 import runpy, sys
 module = runpy.run_path(sys.argv[1])
 lock = module['lock']('example/project', 1)
 Watcher = module['Watcher']
 w = Watcher('example/project', 1, 'ready', 5)
-w.required = {'ci'}
-w.fetch_checks = lambda: {name: {'bucket':'pass','link':'','description':''} for name in ['ci','greptile']}
+def lookup(args):
+    if sys.argv[2] == 'lookup':
+        raise module['GhError']('HTTP 503', transient=True)
+    return ['ci']
+Watcher.poll.__globals__['gh_lines'] = lookup
+w.fetch_checks = lambda: {name: {'bucket':sys.argv[2] if name=='greptile' and sys.argv[2] in ('fail','cancel') else 'pass','link':'','description':''} for name in ['ci','greptile']}
 w.fetch_pr = lambda: dict(state='OPEN', viewer='tester', headRefOid='abcdef12345',
     baseRefName='main', mergeStateStatus='CLEAN', author={'login':'author'},
     comments={'nodes':[]}, reviews={'nodes':[]},
-    reviewThreads={'pageInfo':{'hasPreviousPage':sys.argv[2]=='true'},'nodes':[]})
-w.poll()
-w.poll()
+    reviewThreads={'pageInfo':{'hasPreviousPage':sys.argv[2]=='truncated'},'nodes':[]})
+try:
+    w.poll()
+    w.poll()
+except module['GhError']:
+    assert w.required is None
+    sys.exit(4)
 sys.exit(3)
-`, watcher, String(truncated)], { env: { ...process.env, HOME: home }, encoding: 'utf8' });
-      expect(result.stdout + result.stderr).toContain(truncated ? 'more than 100 review threads' : 'ready on');
-      expect(result.status).toBe(truncated ? 1 : 0);
+`, watcher, scenario], { env: { ...process.env, HOME: home }, encoding: 'utf8' });
+      expect(result.stdout.includes('ready on')).toBe(scenario === 'pass');
+      if (scenario === 'truncated') expect(result.stdout).toContain('more than 100 review threads');
+      expect(result.status).toBe(scenario === 'pass' ? 0 : scenario === 'truncated' ? 1 : scenario === 'lookup' ? 4 : 3);
     }
     rmSync(extension);
     symlinkSync(join(home, 'stale'), extension);

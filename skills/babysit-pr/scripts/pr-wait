@@ -242,7 +242,7 @@ def required_checks(repo: str, base: str) -> set[str]:
             names.update(gh_lines(["api", path, "--jq", jq]))
         except GhError as error:
             if "HTTP 404" not in str(error):  # 404 means no protection, which is normal
-                log(f"could not read required checks from {path}: {error}")
+                raise
     return names
 
 
@@ -259,6 +259,7 @@ class Watcher:
         self.printed: set[str] = set()
         self.events = 0
         self.required: set[str] | None = None
+        self.required_base: str | None = None
         self.prev_snapshot: list[tuple[str, str]] | None = None
         self.pr_files: dict[str, set[str]] = {}
 
@@ -352,8 +353,10 @@ class Watcher:
             self.finish(1, ["Cannot establish readiness: more than 100 review threads. Inspect earlier threads on GitHub."])
 
         base = pr["baseRefName"]
-        if self.required is None:
+        if self.required is None or self.required_base != base:
             self.required = required_checks(self.repo, base)
+            self.required_base = base
+            self.prev_snapshot = None
             gate = ", ".join(sorted(self.required)) or "none set, so every CI check gates"
             log(f"watching {self.repo}#{self.pr} until {self.until}; required checks: {gate}")
         checks = self.fetch_checks()
@@ -438,7 +441,7 @@ class Watcher:
             key = f"bot:{bot}:{head}"
             was_done = key in self.reported
             if done:
-                if bot in GATING_BOTS:
+                if bot in GATING_BOTS and all(c["bucket"] == "pass" for c in own_checks.values()):
                     reviewed.append(bot)
                 failed = [name for name, c in own_checks.items() if c["bucket"] in FAILED]
                 detail = "; ".join(filter(None, [
