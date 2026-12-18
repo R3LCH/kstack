@@ -24,6 +24,8 @@ for skill in "$root"/skills/*; do
   link "$skill" "$agent/skills/${skill##*/}"
 done
 link "$root/kstack.ts" "$agent/extensions/kstack.ts"
+[[ $(realpath -e "$agent/extensions/kstack.ts") == "$root/kstack.ts" ]] ||
+  { echo "Conflicting $agent/extensions/kstack.ts; move it before installing." >&2; exit 1; }
 
 if [[ ${1:-} == --all ]]; then
   deps=$base/kstack-deps

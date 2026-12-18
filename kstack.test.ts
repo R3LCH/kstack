@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, mkdirSync, symlinkSync, realpathSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -51,9 +51,19 @@ test('publish', () => {
       execFileSync('bash', [join(import.meta.dir, 'install.sh')], { env: { ...process.env, KSTACK_DEST: join(home, '.omp') } });
     }
     const isolated = join(home, 'unavailable');
+    const bin = join(home, 'bin');
+    mkdirSync(bin);
+    symlinkSync(Bun.which('dirname')!, join(bin, 'dirname'));
     expect(() => execFileSync('/bin/bash', [join(import.meta.dir, 'install.sh'), '--all'], {
-      env: { PATH: '/usr/bin:/bin', HOME: home, KSTACK_DEST: isolated }, stdio: 'pipe',
-    })).toThrow();
+      env: { PATH: bin, HOME: home, KSTACK_DEST: isolated }, stdio: 'pipe',
+    })).toThrow(/Install jq/);
+    const extension = join(home, '.omp/agent/extensions/kstack.ts');
+    expect(realpathSync(extension)).toBe(join(import.meta.dir, 'kstack.ts'));
+    rmSync(extension);
+    symlinkSync(join(home, 'stale'), extension);
+    expect(() => execFileSync('bash', [join(import.meta.dir, 'install.sh')], {
+      env: { ...process.env, KSTACK_DEST: join(home, '.omp') }, stdio: 'pipe',
+    })).toThrow(/Conflicting/);
     expect(readdirSync(home)).not.toContain('unavailable');
     expect(bundled).toEqual([...names, 'agent-desktop', 'babysit-pr', 'catch-up',
       'diagnosing-bugs', 'file-pr', 'full-send', 'full-stop', 'leaving-pr-comments',
