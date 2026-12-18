@@ -83,8 +83,9 @@ if [[ ${1:-} == --all ]]; then
       { echo "OMP must resolve $name from $web; check existing links." >&2; exit 1; }
   done
   for skill in "$root"/skills/*; do
-    jq -e --arg name "${skill##*/}" 'any(.skills[]; .name == $name)' <<<"$inventory" >/dev/null ||
-      { echo "OMP did not discover ${skill##*/}; check existing links." >&2; exit 1; }
+    path=$(jq -er --arg name "${skill##*/}" '.skills[] | select(.name == $name) | .filePath' <<<"$inventory") || path=
+    [[ -f $path && ${path%/*} -ef $skill ]] ||
+      { echo "OMP must resolve ${skill##*/} from $skill; check existing links." >&2; exit 1; }
   done
 fi
 printf 'Restart OMP to load kstack.\n'

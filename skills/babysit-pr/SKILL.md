@@ -12,9 +12,11 @@ Never write your own polling or `sleep` loop. Use one watcher per PR:
 - **In T3 Code:** Handle current checks and comments first, then call
   `watch_pull_request` and end your turn. Call `unwatch_pull_request` before
   handing off, blocking, or asking the user a question.
-- **Outside T3 Code:** Run `scripts/pr-wait <pr> [--repo owner/name] [--until ready|green|any-change]`
-  from this skill's directory (exit 0 = ready/merged, 1 = needs action, 2 = bad
-  input).
+- **Outside T3 Code:** From the target checkout, run the watcher's absolute path:
+  `"$HOME/.omp/agent/skills/babysit-pr/scripts/pr-wait" NUMBER --repo OWNER/REPO`
+  (or resolve the script relative to this skill for a custom installation).
+  Always qualify numeric PRs with the target repository, never the skills checkout.
+  Optional: `--until ready|green|any-change`. Exit 0 = ready/merged, 1 = needs action, 2 = bad input.
 
 If a wake needs no action, end your turn silently (never post "still waiting").
 If watching fails on GitHub rate limits, check
