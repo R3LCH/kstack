@@ -21,7 +21,10 @@ link() {
   fi
 }
 for skill in "$root"/skills/*; do
-  link "$skill" "$agent/skills/${skill##*/}"
+  dest="$agent/skills/${skill##*/}"
+  link "$skill" "$dest"
+  [[ -f $dest/SKILL.md && -r $dest/SKILL.md && -s $dest/SKILL.md ]] ||
+    { echo "Unreadable skill at $dest; repair the existing installation." >&2; exit 1; }
 done
 link "$root/kstack.ts" "$agent/extensions/kstack.ts"
 [[ $(realpath -e "$agent/extensions/kstack.ts") == "$root/kstack.ts" ]] ||

@@ -59,6 +59,14 @@ test('publish', () => {
     })).toThrow(/Install jq/);
     const extension = join(home, '.omp/agent/extensions/kstack.ts');
     expect(realpathSync(extension)).toBe(join(import.meta.dir, 'kstack.ts'));
+    const dangling = join(home, '.omp/agent/skills/arena');
+    rmSync(dangling);
+    symlinkSync(join(home, 'missing'), dangling);
+    expect(() => execFileSync('bash', [join(import.meta.dir, 'install.sh')], {
+      env: { ...process.env, KSTACK_DEST: join(home, '.omp') }, stdio: 'pipe',
+    })).toThrow(/Unreadable skill.*arena/);
+    rmSync(dangling);
+    symlinkSync(join(import.meta.dir, 'skills/arena'), dangling);
     rmSync(extension);
     symlinkSync(join(home, 'stale'), extension);
     expect(() => execFileSync('bash', [join(import.meta.dir, 'install.sh')], {
