@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import kstack from './kstack.ts';
 
 const names = [
-  'challenge', 'investigate', 'simplify', 'harden', 'arena', 'constraints',
+  'challenge', 'drift', 'investigate', 'simplify', 'harden', 'arena', 'constraints',
   'create-verification-skill', 'eval', 'improve-codebase-architecture',
   'retro', 'visual-parity', 'wayfinder', 'why',
 ];

@@ -5,7 +5,8 @@ import type { ExtensionAPI } from '@oh-my-pi/pi-coding-agent';
 
 const root = dirname(realpathSync(fileURLToPath(import.meta.url)));
 const skills = {
-  challenge: 'Test a proposal against the actual goal',
+  challenge: 'Test a proposal; use --deep for independent criticism',
+  drift: 'Compare designs and READMEs with current implementation',
   investigate: 'Separate competing explanations for a failure',
   simplify: 'Remove complexity while preserving behavior',
   harden: 'Exercise failure windows and protect an invariant',

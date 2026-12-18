@@ -3,7 +3,7 @@
 
 # kstack
 
-My OMP setup: 13 manual commands, 12 context-triggered skills and 9 skills from two pinned Google projects. The skills describe how to work. They don't install my harness, grant permissions or connect accounts.
+My OMP setup: 28 skills, including 14 manual commands, 12 context-triggered skills and two optional Google web skills. The skills don't install my harness, grant permissions or connect accounts.
 
 ## Manual commands
 
@@ -13,6 +13,7 @@ My OMP setup: 13 manual commands, 12 context-triggered skills and 9 skills from 
 | [`/investigate`](skills/investigate/SKILL.md) | What actually failed? | `/investigate Invoices disappear only during worker restarts.` |
 | [`/simplify`](skills/simplify/SKILL.md) | What can we remove without changing behavior? | `/simplify Remove duplicate state in the invoice worker.` |
 | [`/harden`](skills/harden/SKILL.md) | What happens if this fails halfway through? | `/harden Check a crash after the write but before acknowledgement.` |
+| [`/drift`](skills/drift/SKILL.md) | Where do the design and code disagree? | `/drift docs/designs/` |
 | [`/arena`](skills/arena/SKILL.md) | Which solution wins on the same task? | `/arena Compare two queue designs.` |
 | [`/constraints`](skills/constraints/SKILL.md) | What must not regress? | `/constraints Establish a latency budget.` |
 | [`/create-verification-skill`](skills/create-verification-skill/SKILL.md) | How can we repeat this check? | `/create-verification-skill Exercise invoice export.` |
@@ -46,21 +47,26 @@ Review the PR workflows before enabling them: some include rebases, pushes, clos
 
 ## Install in OMP
 
-The full installer needs Bash, GNU coreutils, Git, jq and OMP. It checks all seven EGM skills against one pinned plugin checkout and refuses incomplete or incompatible copies.
+`/challenge` requests a fresh read-only critique for consequential decisions. Use `/challenge --deep <proposal>` to request one for smaller decisions. If isolation is unavailable, the response identifies the single-reviewer limitation.
+
+`/drift` compares a document or directory with source code, using LSP and local Entire history when available. It distinguishes stale documentation from implementation drift. Findings stay inline unless you explicitly request a Markdown report.
+
+The full installer needs Bash, GNU coreutils, Git, jq and OMP. Neither installation requires EGM. Previously installed plugins are left untouched.
 
 ```sh
 git clone https://github.com/R3LCH/kstack.git "$HOME/.omp/kstack"
 bash "$HOME/.omp/kstack/install.sh" --all
 ```
 
-Omit `--all` for the 25 bundled skills without network access. The installer leaves existing files and symlinks alone. Restart OMP after installation. Keep the checkout in place; the links follow updates. Remove only links pointing into this checkout to uninstall the bundled skills.
+Omit `--all` for the 26 bundled skills without network access. The installer preserves existing files and symlinks. Restart OMP after installation. Keep the checkout in place; the links follow updates. Remove only links pointing into this checkout to uninstall the bundled skills.
 
 ## Pinned dependencies (`--all`)
 
 - [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance/tree/f86bda736bdb4cf7391e097b74adb0c2c8b700d0/skills): `modern-web-guidance` and `chrome-extensions`, including their searchable reference files.
-- [Elephant–Goldfish Model](https://github.com/google/elephant-goldfish-model/tree/72d06f52a2482885d9a64bd24b291c6e8628942c/skills): `egm-bootstrap`, `egm-brainstorm`, `egm-draft`, `egm-drift-report`, `egm-resolve`, `egm-review` and `egm-review-loop`. Installed as a complete plugin, not standalone prompts. Invoke explicitly with `/skill:egm-review` and use isolated read-only reviewers.
 
 ## Sources
+
+`/drift` adapts Google's [egm-drift-report](https://github.com/google/elephant-goldfish-model/blob/72d06f52a2482885d9a64bd24b291c6e8628942c/skills/egm-drift-report/SKILL.md) under [Apache 2.0](licenses/egm). `/challenge` borrows the fresh-context critique idea, not the plugin's review pipeline.
 
 The four original commands are joined by adaptations from [Matt Pocock](https://github.com/mattpocock/skills), [Addy Osmani](https://github.com/addyosmani/agent-skills), [Lauren Tan’s pstack](https://github.com/cursor/plugins/tree/main/pstack), [Theo Browne’s tstack](https://github.com/t3dotgg/tstack) and [Vercel Labs](https://github.com/vercel-labs/agent-desktop). See [upstream notices](licenses/). The Google projects retain their own licenses in their checkouts.
 
