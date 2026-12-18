@@ -46,6 +46,8 @@ Review the PR workflows before enabling them: some include rebases, pushes, clos
 
 ## Install in OMP
 
+The full installer needs Bash, GNU coreutils, Git, jq and OMP. It checks all seven EGM skills against one pinned plugin checkout and refuses incomplete or incompatible copies.
+
 ```sh
 git clone https://github.com/R3LCH/kstack.git "$HOME/.omp/kstack"
 bash "$HOME/.omp/kstack/install.sh" --all

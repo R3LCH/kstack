@@ -55,6 +55,12 @@ test('publish', () => {
       env: { PATH: '/usr/bin:/bin', HOME: home, KSTACK_DEST: isolated }, stdio: 'pipe',
     })).toThrow();
     expect(readdirSync(home)).not.toContain('unavailable');
+    expect(bundled).toEqual([...names, 'agent-desktop', 'babysit-pr', 'catch-up',
+      'diagnosing-bugs', 'file-pr', 'full-send', 'full-stop', 'leaving-pr-comments',
+      'modernize', 'observability-and-instrumentation', 'takeover', 'zen-browser'].sort());
+    execFileSync(join(home, '.omp/agent/skills/babysit-pr/scripts/pr-wait'), ['--help']);
+    const ref = join(home, '.omp/agent/skills/improve-codebase-architecture/codebase-design.md');
+    expect(readFileSync(ref, 'utf8')).toContain('Codebase design');
     for (const name of bundled) {
       const actual = readFileSync(join(home, '.omp/agent/skills', name, 'SKILL.md'), 'utf8');
       expect(actual).toBe(name === 'retro' ? 'custom' : readFileSync(join(import.meta.dir, 'skills', name, 'SKILL.md'), 'utf8'));
