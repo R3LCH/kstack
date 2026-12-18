@@ -9,6 +9,15 @@ const skills = {
   investigate: 'Separate competing explanations for a failure',
   simplify: 'Remove complexity while preserving behavior',
   harden: 'Exercise failure windows and protect an invariant',
+  arena: 'Compare independent solutions to one task',
+  constraints: 'Set measurable quality floors',
+  'create-verification-skill': 'Build a project-specific verification workflow',
+  eval: 'Compare a change against a control',
+  'improve-codebase-architecture': 'Review the cost of changing the codebase',
+  retro: 'Find improvements from local session history',
+  'visual-parity': 'Compare rendered states with a reference',
+  wayfinder: 'Map decisions across sessions',
+  why: 'Reconstruct a decision from local history',
 };
 
 export default function kstack(pi: ExtensionAPI) {

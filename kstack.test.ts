@@ -1,8 +1,15 @@
 import { expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import kstack from './kstack.ts';
 
-const names = ['challenge', 'investigate', 'simplify', 'harden'];
+const names = [
+  'challenge', 'investigate', 'simplify', 'harden', 'arena', 'constraints',
+  'create-verification-skill', 'eval', 'improve-codebase-architecture',
+  'retro', 'visual-parity', 'wayfinder', 'why',
+];
 for (const name of names) {
   test(name, async () => {
     const commands = new Map();
@@ -26,10 +33,33 @@ for (const name of names) {
 
 test('publish', () => {
   const readme = readFileSync(new URL('./README.md', import.meta.url), 'utf8');
-  const links = [...readme.matchAll(/\[`\/(\w+)`\]\(([^)]+)\)/g)];
-  expect(links.map(match => match[1]).sort()).toEqual([...names].sort());
+  const links = [...readme.matchAll(/\[`\/?([\w-]+)`\]\((skills\/[^)]+)\)/g)];
+  const bundled = readdirSync(join(import.meta.dir, 'skills')).sort();
+  expect(links.map(match => match[1]).sort()).toEqual(bundled);
   for (const [, name, path] of links) {
     const skill = readFileSync(new URL(path, import.meta.url), 'utf8');
-    expect(skill.split('\n')[1]).toBe(`name: ${name}`);
+    expect(skill.split('---')[1]).toContain(`name: ${name}\n`);
+    expect(skill.includes('disable-model-invocation: true')).toBe(names.includes(name));
+  }
+
+  const home = mkdtempSync(join(tmpdir(), 'kstack-'));
+  try {
+    const existing = join(home, '.omp/agent/skills/retro');
+    mkdirSync(existing, { recursive: true });
+    writeFileSync(join(existing, 'SKILL.md'), 'custom');
+    for (let i = 0; i < 2; i++) {
+      execFileSync('bash', [join(import.meta.dir, 'install.sh')], { env: { ...process.env, KSTACK_DEST: join(home, '.omp') } });
+    }
+    const isolated = join(home, 'unavailable');
+    expect(() => execFileSync('/bin/bash', [join(import.meta.dir, 'install.sh'), '--all'], {
+      env: { PATH: '/usr/bin:/bin', HOME: home, KSTACK_DEST: isolated }, stdio: 'pipe',
+    })).toThrow();
+    expect(readdirSync(home)).not.toContain('unavailable');
+    for (const name of bundled) {
+      const actual = readFileSync(join(home, '.omp/agent/skills', name, 'SKILL.md'), 'utf8');
+      expect(actual).toBe(name === 'retro' ? 'custom' : readFileSync(join(import.meta.dir, 'skills', name, 'SKILL.md'), 'utf8'));
+    }
+  } finally {
+    rmSync(home, { recursive: true, force: true });
   }
 });
