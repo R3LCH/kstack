@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, mkdirSync, symlinkSync, realpathSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -67,6 +68,27 @@ test('publish', () => {
     })).toThrow(/Unreadable skill.*arena/);
     rmSync(dangling);
     symlinkSync(join(import.meta.dir, 'skills/arena'), dangling);
+    const watcher = join(home, '.omp/agent/skills/babysit-pr/scripts/pr-wait');
+    for (const truncated of [false, true]) {
+      const result = spawnSync('python3', ['-c', `
+import runpy, sys
+module = runpy.run_path(sys.argv[1])
+lock = module['lock']('example/project', 1)
+Watcher = module['Watcher']
+w = Watcher('example/project', 1, 'ready', 5)
+w.required = {'ci'}
+w.fetch_checks = lambda: {name: {'bucket':'pass','link':'','description':''} for name in ['ci','greptile']}
+w.fetch_pr = lambda: dict(state='OPEN', viewer='tester', headRefOid='abcdef12345',
+    baseRefName='main', mergeStateStatus='CLEAN', author={'login':'author'},
+    comments={'nodes':[]}, reviews={'nodes':[]},
+    reviewThreads={'pageInfo':{'hasPreviousPage':sys.argv[2]=='true'},'nodes':[]})
+w.poll()
+w.poll()
+sys.exit(3)
+`, watcher, String(truncated)], { env: { ...process.env, HOME: home }, encoding: 'utf8' });
+      expect(result.stdout + result.stderr).toContain(truncated ? 'more than 100 review threads' : 'ready on');
+      expect(result.status).toBe(truncated ? 1 : 0);
+    }
     rmSync(extension);
     symlinkSync(join(home, 'stale'), extension);
     expect(() => execFileSync('bash', [join(import.meta.dir, 'install.sh')], {

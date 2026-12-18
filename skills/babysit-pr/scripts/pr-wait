@@ -91,6 +91,7 @@ query($owner: String!, $name: String!, $number: Int!) {
         nodes { id url state body commit { oid } author { login __typename } }
       }
       reviewThreads(last: 100) {
+        pageInfo { hasPreviousPage }
         nodes {
           isResolved path line
           comments(first: 100) { nodes { id url body author { login __typename } } }
@@ -347,6 +348,8 @@ class Watcher:
             self.finish(0, [f"merged: {pr['url']}"])
         if pr["state"] == "CLOSED":
             self.finish(1, [f"closed without merging: {pr['url']}"])
+        if self.until == "ready" and pr["reviewThreads"]["pageInfo"]["hasPreviousPage"]:
+            self.finish(1, ["Cannot establish readiness: more than 100 review threads. Inspect earlier threads on GitHub."])
 
         base = pr["baseRefName"]
         if self.required is None:
